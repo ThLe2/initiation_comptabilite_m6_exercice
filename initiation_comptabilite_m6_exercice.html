@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercice — Léa paie, encaisse et clôture</title>
+<style>
+:root{--prune:#8C1E70;--prune-f:#5E1349;--prune-c:#F4E6EE;--gris:#3C3C3C;
+--vert:#1E7A4C;--vert-c:#E4F3EB;--rouge:#B3261E;--rouge-c:#FBE9E7;--bord:#E8DCE5;}
+*{box-sizing:border-box}
+body{margin:0;background:#FAF6F8;color:#1A1A1A;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;
+-webkit-user-select:none;-moz-user-select:none;user-select:none;}
+input,textarea{-webkit-user-select:text;-moz-user-select:text;user-select:text;}
+.wrap{max-width:920px;margin:0 auto;padding:18px 16px 60px}
+header.bandeau{background:var(--prune-f);color:#fff;padding:14px 16px;border-radius:8px 8px 0 0}
+header.bandeau .marque{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+header.bandeau h1{margin:4px 0 0;font-size:21px}
+header.bandeau .st{font-size:14px;opacity:.9;margin-top:2px}
+.carte{background:#fff;border:1px solid var(--bord);border-top:none;border-radius:0 0 8px 8px;padding:20px}
+.bloc{border:1px solid var(--bord);border-radius:8px;padding:16px;margin:0 0 18px;background:#fff}
+.bloc h2{margin:0 0 6px;font-size:17px;color:var(--prune-f)}
+.consigne{background:var(--prune-c);border-radius:6px;padding:10px 12px;margin:8px 0 14px;font-size:15px}
+.item{padding:12px 0;border-top:1px solid #F0E8EE}
+.item:first-of-type{border-top:none}
+.lb{font-weight:600;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--bord);background:#fff;border-radius:20px;padding:7px 14px;font-size:15px;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--prune)}
+.opt.sel{background:var(--prune);border-color:var(--prune);color:#fff}
+.opts.col{flex-direction:column;align-items:stretch}
+.opts.col .opt{border-radius:8px}
+.opt[disabled]{cursor:default;opacity:.95}
+.opt.bonne{background:var(--vert-c);border-color:var(--vert);color:#14532d}
+.opt.mauvaise{background:var(--rouge-c);border-color:var(--rouge);color:#7f1d1d}
+.exp{margin-top:9px;font-size:14px;padding:9px 11px;border-radius:6px;border-left:3px solid var(--prune);background:#FBF5F9}
+.exp.ok{border-left-color:var(--vert);background:var(--vert-c)}
+.exp.ko{border-left-color:var(--rouge);background:var(--rouge-c)}
+.btn{background:var(--prune);color:#fff;border:none;border-radius:8px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--prune-f)}
+.btn[disabled]{background:#C9BCC5;cursor:default}
+.btn.sec{background:#fff;color:var(--prune);border:1px solid var(--prune)}
+.err{color:var(--rouge);font-size:14px;margin-top:8px;min-height:18px}
+.champ{display:block;width:100%;padding:10px;border:1px solid var(--bord);border-radius:6px;font-size:16px;font-family:inherit}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grille{grid-template-columns:1fr}}
+label.lbl{font-size:14px;color:var(--gris);display:block;margin-bottom:4px}
+.score{font-size:34px;font-weight:700;color:var(--prune-f)}
+.pill{display:inline-block;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:600}
+.pill.ok{background:var(--vert-c);color:#14532d}
+.pill.ko{background:var(--rouge-c);color:#7f1d1d}
+table.bil{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+table.bil th{background:var(--prune-f);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+table.bil td{padding:8px 10px;border-bottom:1px solid var(--bord)}
+.pied{text-align:center;font-size:12px;color:var(--gris);margin-top:26px}
+.hide{display:none!important}
+.badge{float:right;font-size:13px;font-weight:600;color:var(--vert)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="bandeau">
+  <div class="marque">TMK Performances — Initiation à la comptabilité</div>
+  <h1>Exercice — Léa paie, encaisse et clôture</h1>
+  <div class="st">Séquence 6 · exercice d'entraînement · 15 points</div>
+</header><div class="carte" id="ecranEx">
+  <p class="consigne">Trois ateliers vous attendent. Chacun se valide séparément : une fois un atelier validé, ses réponses sont figées et la correction s'affiche. Cet exercice sert à vous entraîner avant le questionnaire de la séquence.</p>
+  <div id="zoneAteliers"></div>
+  <div id="zoneBilan"></div>
+</div>
+<p class="pied">TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</p>
+</div>
+<script>
+
+['copy','cut','paste','contextmenu','dragstart'].forEach(function(e){
+  document.addEventListener(e,function(ev){ev.preventDefault();return false;});
+});
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&['c','x','v','u','s','p','a'].indexOf(e.key.toLowerCase())>-1){
+    if(e.target && e.target.tagName==='TEXTAREA' && ['c','x','v','a'].indexOf(e.key.toLowerCase())>-1){e.preventDefault();return false;}
+    e.preventDefault();return false;}
+});
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function telecharger(nom,html){
+  var b=new Blob([html],{type:'text/html;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},600);
+}
+function bilanHTML(titre,lignes,entete){
+  var s='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(titre)+'</title>';
+  s+='<style>body{font-family:Arial,sans-serif;color:#1A1A1A;max-width:800px;margin:24px auto;padding:0 16px}';
+  s+='h1{color:#5E1349;font-size:20px;border-bottom:2px solid #8C1E70;padding-bottom:6px}';
+  s+='h2{color:#8C1E70;font-size:16px;margin-top:22px}table{width:100%;border-collapse:collapse;font-size:14px}';
+  s+='th{background:#5E1349;color:#fff;text-align:left;padding:6px 8px}td{padding:6px 8px;border-bottom:1px solid #E8DCE5;vertical-align:top}';
+  s+='.ok{color:#1E7A4C;font-weight:bold}.ko{color:#B3261E;font-weight:bold}';
+  s+='.pied{text-align:center;font-size:11px;color:#3C3C3C;margin-top:30px}</style></head><body>';
+  s+='<h1>'+esc(titre)+'</h1>'+entete+lignes;
+  s+='<p class="pied">TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</p></body></html>';
+  return s;
+}
+function normNom(s){return String(s||'').trim().replace(/[^A-Za-zÀ-ÿ0-9]+/g,'_').replace(/^_|_$/g,'');}
+
+var D={"ref": "initiation-comptabilite-m6-exercice", "titre": "Exercice — Léa paie, encaisse et clôture", "ateliers": [{"titre": "Atelier 1 — Les règlements", "consigne": "Pour chaque compte, indiquez s'il est mouvementé au débit ou au crédit.", "items": [{"lb": "Léa règle le meunier par virement. Le compte 401 Fournisseurs est mouvementé…", "options": ["Au débit", "Au crédit"], "rep": 0, "ex": "La dette disparaît : on débite le 401, qui avait été crédité à l'achat."}, {"lb": "Même règlement : le compte 512 Banque est mouvementé…", "options": ["Au débit", "Au crédit"], "rep": 1, "ex": "L'argent sort de la banque : on crédite le 512."}, {"lb": "Le traiteur règle sa facture. Le compte 512 Banque est mouvementé…", "options": ["Au débit", "Au crédit"], "rep": 0, "ex": "L'argent entre en banque : on débite le 512."}, {"lb": "Même règlement : le compte 411 Clients est mouvementé…", "options": ["Au débit", "Au crédit"], "rep": 1, "ex": "Le client ne doit plus rien : on crédite le 411, qui avait été débité à la vente."}, {"type": "num", "lb": "L'achat de 1 000 € avait été inscrit au crédit du 401 ; le paiement de 1 000 € est inscrit au débit. Que doit encore Léa au meunier ?", "rep": 0, "tol": 0, "unite": "€", "ex": "1 000 € au crédit, 1 000 € au débit : le compte du meunier est soldé, à 0 €."}]}, {"titre": "Atelier 2 — À vous d'écrire", "consigne": "Opération C : Léa règle par virement les 600 € dus au chocolatier. Opération D : l'épicerie fine règle par virement les 800 € qu'elle devait. Saisissez les montants en euros, sans espace ni symbole.", "items": [{"lb": "Opération C — quel compte est débité ?", "options": ["401 Fournisseurs", "411 Clients", "512 Banque", "601 Achats de matières premières"], "rep": 0, "ex": "On annule la dette envers le chocolatier : 401 au débit."}, {"lb": "Opération C — quel compte est crédité ?", "options": ["401 Fournisseurs", "411 Clients", "512 Banque", "601 Achats de matières premières"], "rep": 2, "ex": "L'argent sort de la banque : 512 au crédit."}, {"lb": "Opération D — quel compte est débité ?", "options": ["401 Fournisseurs", "411 Clients", "512 Banque", "601 Achats de matières premières"], "rep": 2, "ex": "L'argent entre en banque : 512 au débit."}, {"lb": "Opération D — quel compte est crédité ?", "options": ["401 Fournisseurs", "411 Clients", "512 Banque", "601 Achats de matières premières"], "rep": 1, "ex": "L'épicerie ne doit plus rien : 411 au crédit."}, {"type": "num", "lb": "Opération D — montant inscrit au débit du 512", "rep": 800, "tol": 0, "unite": "€", "ex": "800 € au débit du 512, 800 € au crédit du 411."}]}, {"titre": "Atelier 3 — L'inventaire et le résultat", "consigne": "Sur la période, Léa a acheté 2 400 € de chocolat (compte 601) et vendu 2 300 € de gâteaux (compte 701). Au 31 décembre, il reste 900 € de chocolat dans le placard. Saisissez les montants en euros, sans espace ni symbole.", "items": [{"type": "num", "lb": "Montant inscrit au débit du compte 31 Stocks", "rep": 900, "tol": 0, "unite": "€", "ex": "Le stock final constaté à l'inventaire : 900 € au débit du 31."}, {"lb": "Quel compte est crédité de ce même montant ?", "options": ["6031 Variation des stocks", "601 Achats de matières premières", "512 Banque", "401 Fournisseurs"], "rep": 0, "ex": "On crédite le 6031 : cela réduit la charge de l'année."}, {"type": "num", "lb": "Consommation réelle de chocolat sur la période", "rep": 1500, "tol": 0, "unite": "€", "ex": "2 400 € achetés − 900 € restants = 1 500 € consommés."}, {"type": "num", "lb": "Résultat de la période", "rep": 800, "tol": 0, "unite": "€", "ex": "2 300 € de ventes − 1 500 € de consommation = 800 €."}, {"lb": "Ce résultat est :", "options": ["Un bénéfice", "Une perte"], "rep": 0, "ex": "Positif : c'est un bénéfice. Il rejoint les capitaux propres au passif du bilan."}]}], "total": 15, "seuil": 70};
+
+var S={},VAL={},FAIT=0,ENTR=false;
+function nb(v){return parseFloat(String(v).replace(/\s/g,'').replace(',','.'));}
+function fmt(x){return x.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function juste(it,rep){
+  if(it.type==='num'){var x=nb(rep);return isFinite(x)&&Math.abs(x-it.rep)<=(it.tol||0);}
+  return rep===it.rep;
+}
+function donnee(it,rep){return it.type==='num'?(rep+' '+(it.unite||'')):it.options[rep];}
+function rendre(){
+  var z=document.getElementById('zoneAteliers');z.innerHTML='';
+  D.ateliers.forEach(function(a,ai){
+    var d=document.createElement('div');d.className='bloc';
+    var pts=a.items.reduce(function(s,i){return s+(i.pts||1);},0);
+    var h='<h2>'+esc(a.titre)+' <span style="font-weight:400;color:#8A7A85;font-size:14px">('+pts+' points)</span>'
+         +'<span class="badge hide" id="bdg'+ai+'">Atelier validé</span></h2>';
+    if(a.consigne) h+='<div class="consigne">'+a.consigne+'</div>';
+    a.items.forEach(function(it,ii){
+      var pl=(it.pts||1)>1?' <span style="font-weight:400;color:#8A7A85">('+(it.pts)+' pts)</span>':'';
+      h+='<div class="item" id="it'+ai+'_'+ii+'"><div class="lb">'+(ii+1)+'. '+esc(it.lb)+pl+'</div>';
+      if(it.type==='num'){
+        h+='<div class="opts"><input class="champ" style="max-width:190px" inputmode="decimal" '
+          +'autocomplete="off" id="in'+ai+'_'+ii+'">'
+          +'<span style="align-self:center;margin-left:8px;color:#3C3C3C">'+esc(it.unite||'')+'</span></div>';
+      }else{
+        h+='<div class="opts'+(it.options.some(function(o){return o.length>26;})?' col':'')+'" id="op'+ai+'_'+ii+'">';
+        it.options.forEach(function(o,oi){
+          h+='<button class="opt" data-a="'+ai+'" data-i="'+ii+'" data-o="'+oi+'">'+esc(o)+'</button>';
+        });
+        h+='</div>';
+      }
+      h+='<div class="exp hide" id="ex'+ai+'_'+ii+'"></div></div>';
+    });
+    h+='<div class="err" id="err'+ai+'"></div>';
+    h+='<p style="margin:12px 0 0"><button class="btn" id="btn'+ai+'">Valider l\'atelier</button></p>';
+    d.innerHTML=h;z.appendChild(d);
+    d.querySelectorAll('.opt').forEach(function(b){b.onclick=choisir;});
+    document.getElementById('btn'+ai).onclick=function(){valider(ai);};
+  });
+}
+function choisir(e){
+  var b=e.currentTarget,ai=b.dataset.a,ii=b.dataset.i;
+  if(VAL[ai])return;
+  document.querySelectorAll('#op'+ai+'_'+ii+' .opt').forEach(function(x){x.classList.remove('sel');});
+  b.classList.add('sel');S[ai+'_'+ii]=parseInt(b.dataset.o,10);
+}
+function valider(ai){
+  if(VAL[ai])return;
+  var a=D.ateliers[ai],manque=[];
+  a.items.forEach(function(it,ii){
+    if(it.type==='num'){
+      var v=(document.getElementById('in'+ai+'_'+ii).value||'').trim();
+      if(v===''||!isFinite(nb(v))){manque.push(ii+1);}else{S[ai+'_'+ii]=v;}
+    }else if(S[ai+'_'+ii]===undefined){manque.push(ii+1);}
+  });
+  if(manque.length){document.getElementById('err'+ai).textContent=
+    'Répondez à toutes les questions de l\'atelier avant de valider (manque : '+manque.join(', ')+').';return;}
+  if(!ENTR && !confirm('Validation définitive de cet atelier. Vos réponses ne pourront plus être modifiées. Confirmez-vous ?'))return;
+  document.getElementById('err'+ai).textContent='';VAL[ai]=true;FAIT++;
+  a.items.forEach(function(it,ii){
+    var bon=juste(it,S[ai+'_'+ii]),att='';
+    if(it.type==='num'){
+      var inp=document.getElementById('in'+ai+'_'+ii);
+      inp.readOnly=true;inp.style.background=bon?'#E4F3EB':'#FBE9E7';
+      att='<br>Réponse attendue : <strong>'+fmt(it.rep)+' '+esc(it.unite||'')+'</strong>.';
+    }else{
+      document.querySelectorAll('#op'+ai+'_'+ii+' .opt').forEach(function(x,oi){
+        x.disabled=true;x.classList.remove('sel');
+        if(oi===it.rep)x.classList.add('bonne');
+        else if(oi===S[ai+'_'+ii])x.classList.add('mauvaise');
+      });
+    }
+    var e=document.getElementById('ex'+ai+'_'+ii);
+    e.className='exp '+(bon?'ok':'ko');
+    e.innerHTML='<strong>'+(bon?'Juste.':'À revoir.')+'</strong> '+it.ex+att;
+    e.classList.remove('hide');
+  });
+  var b=document.getElementById('btn'+ai);b.disabled=true;b.textContent='Atelier validé';
+  document.getElementById('bdg'+ai).classList.remove('hide');
+  if(FAIT===D.ateliers.length)bilan();
+}
+function bilan(){
+  var obt=0,lignes='',detail='';
+  D.ateliers.forEach(function(a,ai){
+    var sa=0,ta=0;
+    a.items.forEach(function(it,ii){
+      var p=it.pts||1;ta+=p;
+      var bon=juste(it,S[ai+'_'+ii]);if(bon)sa+=p;
+      detail+='<tr><td>'+esc(a.titre)+'</td><td>'+esc(it.lb)+'</td><td>'+esc(donnee(it,S[ai+'_'+ii]))
+            +'</td><td class="'+(bon?'ok':'ko')+'">'+(bon?'Juste':'À revoir')+'</td></tr>';
+    });
+    obt+=sa;
+    lignes+='<tr><td>'+esc(a.titre)+'</td><td>'+sa+' / '+ta+'</td></tr>';
+  });
+  var pct=Math.round(obt/D.total*100),reussi=pct>=D.seuil;
+  var z=document.getElementById('zoneBilan');
+  z.innerHTML='<div class="bloc"><h2>Votre bilan</h2>'
+    +'<p class="score">'+obt+' / '+D.total+'</p>'
+    +'<p><span class="pill '+(reussi?'ok':'ko')+'">'+pct+' % — '
+    +(reussi?'objectif atteint':'objectif non atteint (seuil '+D.seuil+' %)')+'</span></p>'
+    +'<table class="bil"><tr><th>Atelier</th><th>Score</th></tr>'+lignes+'</table>'
+    +'<p style="margin-top:16px">'
+    +'<button class="btn sec" id="btnRej">Rejouer l\'exercice</button></p>'
+    +'<p style="font-size:14px;color:#3C3C3C">Le rejeu remet tous les ateliers à zéro.</p></div>';
+  document.getElementById('btnRej').onclick=function(){
+    S={};VAL={};FAIT=0;ENTR=true;
+    document.getElementById('zoneBilan').innerHTML='';rendre();window.scrollTo(0,0);
+    document.querySelectorAll('#zoneAteliers input').forEach(function(i){i.value='';});
+  };
+  z.scrollIntoView({behavior:'smooth'});
+}
+
+rendre();
+</script>
+</body>
+</html>
